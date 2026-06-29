@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公差配合记忆刷题</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f4;
+  --panel: #ffffff;
+  --ink: #20231f;
+  --muted: #667064;
+  --line: #dfe4da;
+  --accent: #1d6f5f;
+  --accent-2: #22559a;
+  --good: #16803c;
+  --bad: #b3261e;
+  --warn: #9c6a00;
+  --shadow: 0 14px 40px rgba(24, 35, 28, .10);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+button, select { font: inherit; }
+.app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+header {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(246,247,244,.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar {
+  max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+}
+.brand { min-width: 0; }
+.brand h1 { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: 0; }
+.brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn, .text-btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  min-height: 40px; border-radius: 8px; padding: 0 12px; cursor: pointer;
+}
+.icon-btn { width: 42px; padding: 0; display: grid; place-items: center; }
+.icon-btn svg { width: 19px; height: 19px; stroke-width: 2.2; }
+.text-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+.text-btn.warn { color: var(--bad); }
+main {
+  max-width: 1120px; width: 100%; margin: 0 auto; padding: 18px 16px 88px;
+  display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px;
+}
+aside, .quiz-panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
+}
+aside { padding: 14px; align-self: start; position: sticky; top: 82px; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-height: 72px; }
+.stat b { display: block; font-size: 22px; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: 12px; }
+.section-title { margin: 16px 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.filters { display: grid; gap: 8px; }
+.seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.seg button, .cat-btn {
+  min-height: 38px; border-radius: 8px; border: 1px solid var(--line); background: #fbfcfa; cursor: pointer;
+}
+.seg button.active, .cat-btn.active { border-color: var(--accent); background: #e8f3ef; color: #0e5548; font-weight: 700; }
+.cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.progress-wrap { margin-top: 12px; }
+.progress-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.bar { height: 10px; background: #edf0ea; border-radius: 999px; overflow: hidden; }
+.bar div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+.quiz-panel { padding: 18px; min-height: 540px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 12px; color: var(--muted); background: #fbfcfa; }
+.pill.strong { color: white; background: var(--accent-2); border-color: var(--accent-2); }
+.question { font-size: clamp(20px, 3.2vw, 30px); line-height: 1.42; font-weight: 800; margin: 8px 0 18px; letter-spacing: 0; }
+.options { display: grid; gap: 10px; }
+.option {
+  width: 100%; text-align: left; min-height: 58px; border-radius: 8px;
+  border: 1.5px solid var(--line); background: #fbfcfa; padding: 12px 14px;
+  cursor: pointer; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center;
+}
+.option:hover { border-color: #aab5a7; }
+.option .letter {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: #eef2ea; color: var(--muted); font-weight: 800;
+}
+.option.correct { border-color: var(--good); background: #eef8f1; }
+.option.correct .letter { background: var(--good); color: white; }
+.option.wrong { border-color: var(--bad); background: #fff1ef; }
+.option.wrong .letter { background: var(--bad); color: white; }
+.option:disabled { cursor: default; }
+.explain {
+  margin-top: 14px; padding: 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: #f8faf6; display: none;
+}
+.explain.show { display: block; }
+.explain b { color: var(--accent-2); }
+.bottom-actions { display: flex; gap: 10px; justify-content: space-between; margin-top: 16px; }
+.bottom-actions .left, .bottom-actions .right { display: flex; gap: 8px; }
+.review-list { display: none; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.review-list.show { display: block; }
+.review-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.review-item b { color: var(--bad); }
+.empty { text-align: center; padding: 54px 16px; color: var(--muted); }
+.kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; background: #fff; }
+@media (max-width: 820px) {
+  .topbar { align-items: flex-start; }
+  .brand h1 { font-size: 16px; }
+  .brand p { display: none; }
+  main { grid-template-columns: 1fr; padding: 12px 10px 96px; gap: 10px; }
+  aside { position: static; padding: 12px; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .stat { min-height: 58px; padding: 8px; }
+  .stat b { font-size: 18px; }
+  .section-title { margin-top: 10px; }
+  .quiz-panel { padding: 14px; min-height: 0; }
+  .question { font-size: 21px; }
+  .option { min-height: 54px; padding: 10px; grid-template-columns: 30px 1fr; }
+  .bottom-actions { margin-top: 14px; }
+  .text-btn { min-height: 42px; padding: 0 10px; }
+}
+@media (max-width: 480px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .cat-grid { grid-template-columns: repeat(3, 1fr); }
+  .cat-btn { font-size: 13px; }
+  .bottom-actions { flex-wrap: wrap; }
+  .bottom-actions .left, .bottom-actions .right { flex: 1; }
+  .bottom-actions button { flex: 1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <h1>公差配合记忆刷题</h1>
+        <p>全选择题 · 即时解析 · 自动错题本 · 手机电脑同用</p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="shuffleBtn" title="随机一题" aria-label="随机一题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+        <button class="text-btn primary" id="wrongModeBtn">错题本</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="stats">
+        <div class="stat"><b id="doneNum">0</b><span>已答</span></div>
+        <div class="stat"><b id="rightNum">0</b><span>答对</span></div>
+        <div class="stat"><b id="rateNum">0%</b><span>正确率</span></div>
+        <div class="stat"><b id="wrongNum">0</b><span>错题</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head"><span>当前题组进度</span><span id="progressText">0/0</span></div>
+        <div class="bar"><div id="progressBar"></div></div>
+      </div>
+      <div class="section-title">刷题模式</div>
+      <div class="filters">
+        <div class="seg">
+          <button id="seqBtn" class="active">顺序</button>
+          <button id="randBtn">随机</button>
+        </div>
+      </div>
+      <div class="section-title">题目类型</div>
+      <div class="cat-grid" id="catGrid"></div>
+      <div class="section-title">操作</div>
+      <div class="filters">
+        <button class="text-btn" id="showAllWrongBtn">查看错题</button>
+        <button class="text-btn warn" id="resetBtn">清空记录</button>
+      </div>
+    </aside>
+    <section class="quiz-panel">
+      <div id="quiz"></div>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </main>
+</div>
+<script>
+const QUESTIONS = [{"cat": "填空", "q": "某一尺寸减其公称尺寸所得的代数差为偏差。偏差分为极限偏差和什么？", "opts": ["实际偏差", "尺寸公差", "标准公差", "配合公差"], "a": 0, "e": "实际尺寸减公称尺寸得到实际偏差；极限尺寸减公称尺寸得到极限偏差。"}, {"cat": "填空", "q": "偏差除零以外，前面应如何标注？", "opts": ["必须冠以正、负号", "只能写正号", "只能写负号", "不允许写符号"], "a": 0, "e": "偏差是代数差，除0外必须写明正负号。"}, {"cat": "填空", "q": "尺寸公差简称为什么？", "opts": ["公差", "偏差", "误差", "间隙"], "a": 0, "e": "尺寸公差简称公差，是允许尺寸的变动量。"}, {"cat": "填空", "q": "尺寸公差是一个没有符号的什么？", "opts": ["绝对值", "代数值", "负值", "基本偏差"], "a": 0, "e": "公差只表示允许变动范围大小，没有正负号。"}, {"cat": "填空", "q": "公差带的两个基本参数是什么？", "opts": ["位置和大小", "上偏差和下偏差", "孔和轴", "通规和止规"], "a": 0, "e": "公差带由相对零线的位置和自身宽度，也就是大小，来确定。"}, {"cat": "填空", "q": "公差带的位置由什么确定？", "opts": ["基本偏差", "标准公差", "尺寸公差", "测量误差"], "a": 0, "e": "基本偏差用于确定公差带相对于零线的位置。"}, {"cat": "填空", "q": "公差带的大小由什么确定？", "opts": ["标准公差", "基本偏差", "实际偏差", "极限偏差"], "a": 0, "e": "标准公差等级决定公差带宽度，也就是大小。"}, {"cat": "填空", "q": "计量器具按结构特点可分为量具、量规、量仪和什么？", "opts": ["测量装置", "夹具", "刀具", "塞规"], "a": 0, "e": "常见分类为量具、量规、量仪和测量装置。"}, {"cat": "填空", "q": "量规通常是没有刻度的什么？", "opts": ["专用检验工具", "通用读数量具", "角度仪器", "加工刀具"], "a": 0, "e": "量规一般不读数，只判断工件是否合格。"}, {"cat": "填空", "q": "国家标准把用以确定公差带相对于零线位置的上偏差和下偏差称为什么？", "opts": ["基本偏差", "标准公差", "配合公差", "尺寸链"], "a": 0, "e": "基本偏差是确定公差带位置的极限偏差。"}, {"cat": "填空", "q": "外径千分尺的常用读数精度是多少？", "opts": ["0.01 mm", "0.1 mm", "1 mm", "0.5 mm"], "a": 0, "e": "常用外径千分尺可读到0.01 mm。"}, {"cat": "填空", "q": "游标卡尺不能直接完成下列哪类典型测量？", "opts": ["齿轮齿厚专用偏差", "外径", "内径", "深度"], "a": 0, "e": "游标卡尺可测外径、内径、深度等，齿轮齿厚偏差通常用齿厚游标卡尺。"}, {"cat": "填空", "q": "光滑塞规一般成对使用，两端分别是什么？", "opts": ["通规和止规", "卡规和环规", "千分尺和卡尺", "量块和样板"], "a": 0, "e": "塞规一端为通规，另一端为止规。"}, {"cat": "填空", "q": "轴用极限量规通常分为哪两种？", "opts": ["卡规和环规", "通规和止规", "塞规和针规", "样板和量块"], "a": 0, "e": "轴外径可用卡规或环规检验。"}, {"cat": "填空", "q": "国家标准规定的两种基准制是什么？", "opts": ["基孔制和基轴制", "间隙制和过盈制", "通规制和止规制", "上偏差制和下偏差制"], "a": 0, "e": "配合制度主要是基孔制和基轴制。"}, {"cat": "填空", "q": "基准制优先选用哪一种？", "opts": ["基孔制", "基轴制", "过盈配合", "过渡配合"], "a": 0, "e": "孔加工和标准刀具、量具更便于统一，所以优先选基孔制。"}, {"cat": "填空", "q": "线性尺寸一般公差等级中，f、m、c、v分别大致对应什么？", "opts": ["精密、中等、粗糙、最粗", "粗糙、中等、精密、最粗", "最粗、粗糙、中等、精密", "中等、精密、粗糙、最粗"], "a": 0, "e": "一般公差常分精密级、中等级、粗糙级、最粗级。"}, {"cat": "填空", "q": "几何公差标注中，框格内通常不包括哪项？", "opts": ["加工设备型号", "公差项目符号", "公差数值", "必要的基准符号"], "a": 0, "e": "几何公差框格表达项目、数值、基准等，不写加工设备型号。"}, {"cat": "填空", "q": "方向公差主要包括平行度、垂直度和什么？", "opts": ["倾斜度", "圆度", "齿距", "侧隙"], "a": 0, "e": "方向公差控制相对基准方向关系，包括平行度、垂直度、倾斜度等。"}, {"cat": "填空", "q": "跳动公差分为哪两种？", "opts": ["圆跳动和全跳动", "平行度和垂直度", "圆度和圆柱度", "同轴度和对称度"], "a": 0, "e": "跳动公差包括圆跳动和全跳动。"}, {"cat": "填空", "q": "位置公差常包括同轴度、对称度和什么？", "opts": ["位置度", "圆度", "平面度", "直线度"], "a": 0, "e": "位置公差常见项目为位置度、同轴度、对称度等。"}, {"cat": "填空", "q": "径向圆跳动可以同时控制哪两类误差？", "opts": ["圆度和同轴度", "齿距和齿厚", "平面度和直线度", "螺距和导程"], "a": 0, "e": "径向圆跳动既反映截面圆度，也反映相对基准轴线的同轴情况。"}, {"cat": "填空", "q": "表面粗糙度检测方法中，不属于常见方法的是哪项？", "opts": ["配合法", "比较法", "光切法", "触针法"], "a": 0, "e": "粗糙度常见检测方法有比较法、光切法、触针法等。"}, {"cat": "填空", "q": "万能角度尺的测量范围通常是多少？", "opts": ["0°-320°", "0°-90°", "0°-180°", "0°-360°"], "a": 0, "e": "常见万能角度尺测量范围为0°-320°。"}, {"cat": "填空", "q": "圆锥直径差与轴向距离之比称为什么？", "opts": ["锥度", "斜度", "导程", "侧隙"], "a": 0, "e": "锥度C=(D-d)/L。"}, {"cat": "填空", "q": "带有不同螺距基本牙型薄片的工具是什么？", "opts": ["螺纹样板", "塞规", "齿厚卡尺", "偏摆仪"], "a": 0, "e": "螺纹样板用于比较检查螺距和牙型。"}, {"cat": "填空", "q": "螺纹按性质和使用要求可分为紧固螺纹、传动螺纹和什么？", "opts": ["紧密螺纹", "粗牙螺纹", "细牙螺纹", "圆柱螺纹"], "a": 0, "e": "按用途可分紧固、传动、紧密螺纹。"}, {"cat": "填空", "q": "相邻两牙在中径线上对应两点间的轴向距离称为什么？", "opts": ["螺距", "导程", "锥度", "齿距累积误差"], "a": 0, "e": "螺距是相邻两牙对应点间的轴向距离。"}, {"cat": "填空", "q": "齿轮加工误差分类不包括哪一项？", "opts": ["孔径偏差", "齿形误差", "齿向误差", "齿距误差"], "a": 0, "e": "题中齿轮加工误差包括齿形、齿向、齿距和齿厚误差。"}, {"cat": "填空", "q": "测量齿轮齿厚偏差常用什么？", "opts": ["齿厚游标卡尺", "万能角度尺", "塞规", "螺纹样板"], "a": 0, "e": "齿厚游标卡尺用于测量齿轮齿厚。"}, {"cat": "选择", "q": "公差带位置由什么决定？", "opts": ["标准公差", "基本偏差", "配合公差", "尺寸公差"], "a": 1, "e": "基本偏差决定公差带相对零线的位置。"}, {"cat": "选择", "q": "下列代号中，哪个代表轴的上偏差？", "opts": ["ES", "EI", "es", "ei"], "a": 2, "e": "轴用小写字母，es为轴上偏差。"}, {"cat": "选择", "q": "下列代号中，哪个代表孔的上偏差？", "opts": ["ES", "EI", "es", "ei"], "a": 0, "e": "孔用大写字母，ES为孔上偏差。"}, {"cat": "选择", "q": "下列配合属于间隙配合的是哪项？", "opts": ["φ30H7/p6", "φ30H8/f7", "φ30H7/s6", "φ30H7/n6"], "a": 1, "e": "f轴公差带在零线下方，与H孔形成间隙配合。"}, {"cat": "选择", "q": "下列配合属于间隙配合的是哪项？", "opts": ["φ30H7/p6", "φ30F8/h7", "φ30H7/s6", "φ30H7/n6"], "a": 1, "e": "F孔与h轴配合时可形成间隙配合。"}, {"cat": "选择", "q": "基准制的选择优先选用什么？", "opts": ["基孔制", "基轴制", "间隙配合", "过渡配合"], "a": 0, "e": "基孔制便于孔刀具和量具标准化。"}, {"cat": "选择", "q": "下列哪个量仪不能测量几何角度？", "opts": ["正弦规", "万能角度尺", "偏摆仪", "锥度样板"], "a": 2, "e": "偏摆仪主要用于检测跳动。"}, {"cat": "选择", "q": "公差带形状不是圆柱面内区域的是哪项？", "opts": ["径向圆跳动公差", "轴线的同轴度公差", "任意方向直线度（空间）", "线对基准线的平行度公差"], "a": 0, "e": "径向圆跳动是在测量平面内两同心圆之间的区域。"}, {"cat": "选择", "q": "公差带形状是圆柱面内区域的是哪项？", "opts": ["径向全跳动", "同轴度", "任意方向直线度", "任意方向线对线的平行度"], "a": 1, "e": "同轴度公差带常为以基准轴线为轴线的圆柱面内区域。"}, {"cat": "选择", "q": "圆锥度和角度检测器具中，属于直接测量的是哪项？", "opts": ["正弦规", "万能角度尺", "锥度量规", "锥度样板"], "a": 1, "e": "万能角度尺可以直接读出角度。"}, {"cat": "选择", "q": "下列螺纹中属于细牙，顶径公差等级为6级的是哪项？", "opts": ["M10×1-6H", "M20-5g6g", "M10-5H6H-LH", "M30×2-5h"], "a": 0, "e": "M10×1标明细牙螺距，6H表示内螺纹公差带。"}, {"cat": "选择", "q": "下列螺纹中属于粗牙，顶径公差等级为6级的是哪项？", "opts": ["M10×1-6H", "M20-5g", "M10-5H6H", "M30×2-5h"], "a": 2, "e": "M10未标螺距一般为粗牙，6H表示顶径公差等级为6级。"}, {"cat": "选择", "q": "极限偏差的数值描述中，哪个不对？", "opts": ["正", "负", "零", "绝对值"], "a": 3, "e": "极限偏差是代数值，可以正、负或零，不是绝对值。"}, {"cat": "选择", "q": "测量轴的光滑极限量规的止规按什么制造？", "opts": ["最大实体尺寸", "最小实体尺寸", "最大实体失效尺寸", "最小实体实效尺寸"], "a": 1, "e": "轴的止规用于控制轴不能小于最小实体尺寸。"}, {"cat": "选择", "q": "圆锥的主要基本参数有哪些？", "opts": ["圆锥角", "圆锥直径", "圆锥长度", "以上都是"], "a": 3, "e": "圆锥角、直径、长度和锥度都是圆锥基本参数。"}, {"cat": "选择", "q": "○ 表示什么几何特征符号？", "opts": ["位置度", "同轴度", "圆度", "直线度"], "a": 2, "e": "圆圈符号表示圆度。"}, {"cat": "选择", "q": "// 表示什么几何特征符号？", "opts": ["位置度", "同轴度", "平行度", "直线度"], "a": 2, "e": "两条平行斜线表示平行度。"}, {"cat": "选择", "q": "题中Y形符号表示什么几何特征符号？", "opts": ["位置度", "同轴度", "平面度", "直线度"], "a": 2, "e": "按试卷选项与符号位置，本题对应平面度。"}, {"cat": "选择", "q": "三条平行线符号表示什么几何特征符号？", "opts": ["对称度", "位置度", "平行度", "直线度"], "a": 2, "e": "题面符号用于表达平行特征。"}, {"cat": "判断", "q": "不经挑选、调整和修配就能相互替换，装配后满足使用性能要求，该零件具有互换性。", "opts": ["对", "错"], "a": 0, "e": "这是互换性的定义。"}, {"cat": "判断", "q": "合格的外螺纹不应完全通过螺纹环规的止规。", "opts": ["对", "错"], "a": 0, "e": "合格外螺纹不能完全通过止规。"}, {"cat": "判断", "q": "某一尺寸减其公称尺寸所得的代数差为公差。", "opts": ["对", "错"], "a": 1, "e": "这是偏差，不是公差。"}, {"cat": "判断", "q": "偏差只能为正，不可以为负或零。", "opts": ["对", "错"], "a": 1, "e": "偏差可以为正、负或零。"}, {"cat": "判断", "q": "尺寸公差是一个没有符号的绝对值。", "opts": ["对", "错"], "a": 0, "e": "公差只有大小，没有正负号。"}, {"cat": "判断", "q": "间隙配合属于无相对运动的配合。", "opts": ["对", "错"], "a": 1, "e": "间隙配合常用于有相对运动或需拆装的场合。"}, {"cat": "判断", "q": "如果工件通规不能过，或止规能通过，则该工件为合格品。", "opts": ["对", "错"], "a": 1, "e": "合格应为通规能过、止规不能过。"}, {"cat": "判断", "q": "零件的最大实体尺寸是指材料最少的尺寸。", "opts": ["对", "错"], "a": 1, "e": "最大实体尺寸是材料最多时的极限尺寸。"}, {"cat": "判断", "q": "零件的最大实体尺寸一定大于其最小实体尺寸。", "opts": ["对", "错"], "a": 1, "e": "对孔来说最大实体尺寸是最小孔径，所以不一定大于最小实体尺寸。"}, {"cat": "判断", "q": "圆锥一般以最大圆锥直径为公称尺寸。", "opts": ["对", "错"], "a": 0, "e": "圆锥常以大端直径为公称尺寸。"}, {"cat": "判断", "q": "要求耐腐蚀的零件表面粗糙度数值应小一些。", "opts": ["对", "错"], "a": 0, "e": "表面越光滑，粗糙度数值越小，通常更利于耐腐蚀。"}, {"cat": "判断", "q": "齿轮的径向跳动可以是正值、负值或零。", "opts": ["对", "错"], "a": 1, "e": "跳动是变动量，一般为非负值。"}, {"cat": "判断", "q": "各种偏差可以为正值、负值或零。", "opts": ["对", "错"], "a": 0, "e": "偏差是代数差。"}, {"cat": "判断", "q": "标准公差等级数字越小，精度越高。", "opts": ["对", "错"], "a": 0, "e": "IT等级数字越小，公差越小，精度越高。"}, {"cat": "判断", "q": "游标卡尺的测量属于直接测量。", "opts": ["对", "错"], "a": 0, "e": "游标卡尺可以直接读出尺寸。"}, {"cat": "判断", "q": "光滑塞规的通规是根据孔的最大极限尺寸确定。", "opts": ["对", "错"], "a": 1, "e": "塞规通规按孔的最小极限尺寸确定。"}, {"cat": "判断", "q": "光滑环规的止规是根据孔的最大极限尺寸确定。", "opts": ["对", "错"], "a": 1, "e": "环规用于检验轴，不是根据孔的最大极限尺寸确定。"}, {"cat": "判断", "q": "圆锥的形状公差包括圆锥素线直线度公差和截面圆度公差。", "opts": ["对", "错"], "a": 0, "e": "圆锥形状主要由素线直线度和截面圆度控制。"}, {"cat": "判断", "q": "基准要素是中心要素时，基准符号应该与该要素的轮廓要素尺寸线错开。", "opts": ["对", "错"], "a": 1, "e": "中心要素作基准时，基准符号一般与该尺寸线对齐。"}, {"cat": "判断", "q": "设计给定的理想形状的圆锥称为公称圆锥。", "opts": ["对", "错"], "a": 0, "e": "公称圆锥就是设计给定的理想圆锥。"}, {"cat": "判断", "q": "传动螺纹的牙型有梯形、三角形、锯齿形和矩形等。", "opts": ["对", "错"], "a": 1, "e": "三角形螺纹主要用于紧固，传动螺纹常见为梯形、锯齿形、矩形等。"}, {"cat": "判断", "q": "齿轮的径向误差指沿被加工齿轮直径方向（齿高方向）的误差。", "opts": ["对", "错"], "a": 0, "e": "径向误差就是沿半径或直径方向的误差。"}, {"cat": "判断", "q": "最小侧隙的确定与齿轮精度要求无关。", "opts": ["对", "错"], "a": 0, "e": "最小侧隙主要由润滑、热变形、工作条件等确定。"}, {"cat": "判断", "q": "齿轮公法线的长度可以用公法线千分尺来测量。", "opts": ["对", "错"], "a": 0, "e": "公法线千分尺用于测量齿轮公法线长度。"}, {"cat": "判断", "q": "合格的外螺纹不应完全通过螺纹环规的通规。", "opts": ["对", "错"], "a": 1, "e": "合格外螺纹应通过通规，不能完全通过止规。"}, {"cat": "简答", "q": "下面哪一项最能体现互换性？", "opts": ["同规格螺栓不经修配可替换使用", "每个零件都必须人工修配", "零件只要外观相似即可", "只允许同一工人加工的零件替换"], "a": 0, "e": "互换性强调不经挑选、调整和修配即可替换并满足使用要求。"}, {"cat": "简答", "q": "基本偏差的核心作用是什么？", "opts": ["确定公差带位置", "确定表面粗糙度", "确定零件材料", "确定加工速度"], "a": 0, "e": "基本偏差用于确定公差带相对零线的位置。"}, {"cat": "简答", "q": "公差和误差的关系哪项正确？", "opts": ["公差是允许范围，误差是实际偏离，误差应在公差内", "公差和误差完全相同", "误差由设计人员任意规定", "公差必须带正负号"], "a": 0, "e": "公差是设计允许范围，误差是实际制造或测量偏离。"}, {"cat": "简答", "q": "哪类几何公差通常必须有基准要素？", "opts": ["方向、位置和跳动公差", "单纯形状公差", "圆度和直线度", "表面粗糙度"], "a": 0, "e": "方向、位置、跳动控制相对关系，一般需要基准。"}, {"cat": "简答", "q": "锥度公式正确的是哪项？", "opts": ["C=(D-d)/L", "C=D+d+L", "C=L/(D-d)", "C=d/D"], "a": 0, "e": "锥度等于两截面直径差除以轴向距离。"}, {"cat": "简答", "q": "单线螺纹中导程和螺距的关系是什么？", "opts": ["导程=螺距", "导程=2倍螺距", "导程=螺距/2", "二者无关"], "a": 0, "e": "单线螺纹导程等于螺距；多线螺纹导程等于线数乘螺距。"}, {"cat": "简答", "q": "基孔制的特点是什么？", "opts": ["以孔为基准，改变轴公差带取得配合", "以轴为基准，改变孔公差带", "孔和轴都不作基准", "只用于过盈配合"], "a": 0, "e": "基孔制通常孔下偏差为0，通过改变轴公差带获得不同配合。"}, {"cat": "简答", "q": "普通螺纹按用途通常分为哪三类？", "opts": ["紧固、传动、紧密", "粗牙、细牙、左旋", "圆柱、圆锥、矩形", "外螺纹、内螺纹、管螺纹"], "a": 0, "e": "按用途和结合性质可分紧固螺纹、传动螺纹、紧密螺纹。"}, {"cat": "计算", "q": "孔φ50(+0.25/0)，轴φ50(0/-0.035)，孔的最大极限尺寸是多少？", "opts": ["50.250 mm", "50.000 mm", "49.965 mm", "50.035 mm"], "a": 0, "e": "孔最大极限尺寸=50+0.25=50.250 mm。"}, {"cat": "计算", "q": "孔φ50(+0.25/0)，轴φ50(0/-0.035)，轴的最小极限尺寸是多少？", "opts": ["49.965 mm", "50.000 mm", "50.250 mm", "49.750 mm"], "a": 0, "e": "轴最小极限尺寸=50-0.035=49.965 mm。"}, {"cat": "计算", "q": "孔φ50(+0.25/0)，轴φ50(0/-0.035)，该配合属于什么？", "opts": ["间隙配合", "过盈配合", "过渡配合", "无法判断"], "a": 0, "e": "最小间隙=50.000-50.000=0，最大间隙=50.250-49.965=0.285，为间隙配合。"}, {"cat": "计算", "q": "孔φ50(+0.035/+0.010)，孔公差是多少？", "opts": ["0.025 mm", "0.035 mm", "0.010 mm", "0.130 mm"], "a": 0, "e": "孔公差=50.035-50.010=0.025 mm。"}, {"cat": "计算", "q": "轴φ50(-0.12/-0.25)，轴的最大极限尺寸是多少？", "opts": ["49.880 mm", "49.750 mm", "50.120 mm", "50.250 mm"], "a": 0, "e": "轴最大极限尺寸=50-0.12=49.880 mm。"}, {"cat": "计算", "q": "孔φ50(+0.035/+0.010)与轴φ50(-0.12/-0.25)配合，最小间隙是多少？", "opts": ["0.130 mm", "0.285 mm", "0.025 mm", "0 mm"], "a": 0, "e": "最小间隙=孔最小50.010-轴最大49.880=0.130 mm。"}, {"cat": "标注", "q": "同轴度、径向圆跳动、垂直度这类相对关系项目通常需要什么？", "opts": ["基准", "粗糙度符号", "螺距", "齿厚卡尺"], "a": 0, "e": "相对方向、位置或跳动关系必须说明相对于哪个基准。"}, {"cat": "标注", "q": "平面度和圆度属于哪类几何公差？", "opts": ["形状公差", "方向公差", "位置公差", "跳动公差"], "a": 0, "e": "平面度、圆度控制要素自身形状，一般不加基准。"}, {"cat": "纠错", "q": "几何公差纠错题中，最关键的标注原则是什么？", "opts": ["被测要素和基准要素必须分清", "所有线都必须加粗", "公差值越大越好", "基准可以随便放"], "a": 0, "e": "不能让被测要素同时作为自己的基准，基准符号应放在实际作为基准的要素上。"}];
+const cats = ["全部", ...Array.from(new Set(QUESTIONS.map(q => q.cat)))];
+let state = {
+  mode: "seq",
+  cat: "全部",
+  idx: 0,
+  answered: false,
+  selected: null,
+  wrongOnly: false,
+  reviewOpen: false,
+  stats: JSON.parse(localStorage.getItem("toleranceQuizStats") || "{}")
+};
+function save(){ localStorage.setItem("toleranceQuizStats", JSON.stringify(state.stats)); }
+function pool(){
+  let arr = QUESTIONS.map((q,i)=>({...q, realIndex:i}));
+  if(state.cat !== "全部") arr = arr.filter(q => q.cat === state.cat);
+  if(state.wrongOnly) arr = arr.filter(q => state.stats[q.realIndex]?.wrong);
+  return arr;
+}
+function statSummary(){
+  const vals = Object.values(state.stats);
+  const done = vals.reduce((n,s)=>n+(s.times||0),0);
+  const right = vals.reduce((n,s)=>n+(s.right||0),0);
+  const wrong = vals.filter(s=>s.wrong).length;
+  return {done,right,wrong,rate: done ? Math.round(right/done*100) : 0};
+}
+function updateStats(){
+  const s = statSummary();
+  doneNum.textContent = s.done;
+  rightNum.textContent = s.right;
+  wrongNum.textContent = s.wrong;
+  rateNum.textContent = s.rate + "%";
+  const p = pool();
+  progressText.textContent = p.length ? `${Math.min(state.idx+1,p.length)}/${p.length}` : "0/0";
+  progressBar.style.width = p.length ? `${((state.idx+1)/p.length)*100}%` : "0%";
+}
+function renderCats(){
+  catGrid.innerHTML = "";
+  cats.forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "cat-btn" + (state.cat === cat ? " active" : "");
+    b.textContent = cat;
+    b.onclick = () => { state.cat = cat; state.idx = 0; state.answered = false; state.selected = null; state.wrongOnly = false; render(); };
+    catGrid.appendChild(b);
+  });
+}
+function current(){
+  const p = pool();
+  if(!p.length) return null;
+  if(state.idx >= p.length) state.idx = 0;
+  return p[state.idx];
+}
+function optionLetter(i){ return "ABCD"[i] || String(i+1); }
+function render(){
+  renderCats();
+  seqBtn.classList.toggle("active", state.mode === "seq");
+  randBtn.classList.toggle("active", state.mode === "rand");
+  wrongModeBtn.textContent = state.wrongOnly ? "退出错题" : "错题本";
+  updateStats();
+  reviewList.classList.remove("show");
+  const q = current();
+  if(!q){
+    quiz.innerHTML = `<div class="empty"><h2>这里暂时没有题</h2><p>${state.wrongOnly ? "错题本是空的，说明你现在很稳。" : "换一个分类试试。"}</p></div>`;
+    return;
+  }
+  quiz.innerHTML = `
+    <div class="meta">
+      <span class="pill strong">${q.cat}</span>
+      <span class="pill">第 ${state.idx + 1} / ${pool().length} 题</span>
+      <span class="pill">快捷键 <span class="kbd">1-4</span> 选项，<span class="kbd">N</span> 下一题</span>
+    </div>
+    <div class="question">${escapeHtml(q.q)}</div>
+    <div class="options">
+      ${q.opts.map((opt,i)=>`
+        <button class="option" data-i="${i}" ${state.answered ? "disabled" : ""}>
+          <span class="letter">${optionLetter(i)}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>`).join("")}
+    </div>
+    <div class="explain ${state.answered ? "show" : ""}" id="explainBox">
+      <b>${state.selected === q.a ? "答对了" : "这题要记一下"}</b>
+      <div>正确答案：${optionLetter(q.a)}. ${escapeHtml(q.opts[q.a])}</div>
+      <div>${escapeHtml(q.e)}</div>
+    </div>
+    <div class="bottom-actions">
+      <div class="left">
+        <button class="text-btn" id="prevBtn">上一题</button>
+        <button class="text-btn" id="markBtn">${state.stats[q.realIndex]?.wrong ? "移出错题" : "标记错题"}</button>
+      </div>
+      <div class="right">
+        <button class="text-btn" id="showAnswerBtn">看答案</button>
+        <button class="text-btn primary" id="nextBtn">下一题</button>
+      </div>
+    </div>`;
+  document.querySelectorAll(".option").forEach(btn => btn.onclick = () => answer(Number(btn.dataset.i)));
+  if(state.answered) paintOptions();
+  prevBtn.onclick = prev;
+  nextBtn.onclick = next;
+  showAnswerBtn.onclick = () => { if(!state.answered) revealOnly(); };
+  markBtn.onclick = () => toggleWrong(q.realIndex);
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function answer(i){
+  const q = current();
+  if(!q || state.answered) return;
+  state.answered = true;
+  state.selected = i;
+  const rec = state.stats[q.realIndex] || {times:0,right:0,wrong:false};
+  rec.times += 1;
+  if(i === q.a) { rec.right += 1; rec.wrong = false; }
+  else rec.wrong = true;
+  state.stats[q.realIndex] = rec;
+  save();
+  paintOptions();
+  explainBox.classList.add("show");
+  updateStats();
+}
+function revealOnly(){
+  state.answered = true;
+  state.selected = -1;
+  paintOptions();
+  explainBox.classList.add("show");
+}
+function paintOptions(){
+  const q = current();
+  document.querySelectorAll(".option").forEach(btn => {
+    const i = Number(btn.dataset.i);
+    btn.disabled = true;
+    if(i === q.a) btn.classList.add("correct");
+    if(i === state.selected && i !== q.a) btn.classList.add("wrong");
+  });
+}
+function next(){
+  const p = pool();
+  if(!p.length) return;
+  if(state.mode === "rand") state.idx = Math.floor(Math.random()*p.length);
+  else state.idx = (state.idx + 1) % p.length;
+  state.answered = false; state.selected = null; render();
+}
+function prev(){
+  const p = pool();
+  if(!p.length) return;
+  state.idx = (state.idx - 1 + p.length) % p.length;
+  state.answered = false; state.selected = null; render();
+}
+function toggleWrong(realIndex){
+  const rec = state.stats[realIndex] || {times:0,right:0,wrong:false};
+  rec.wrong = !rec.wrong;
+  state.stats[realIndex] = rec;
+  save();
+  render();
+}
+function showWrongList(){
+  const wrongs = QUESTIONS.map((q,i)=>({...q, realIndex:i})).filter(q=>state.stats[q.realIndex]?.wrong);
+  reviewList.innerHTML = wrongs.length ? wrongs.map(q=>`
+    <div class="review-item">
+      <b>${q.cat}</b> ${escapeHtml(q.q)}
+      <div>答案：${escapeHtml(q.opts[q.a])}</div>
+      <div>${escapeHtml(q.e)}</div>
+    </div>`).join("") : `<div class="empty">暂无错题。</div>`;
+  reviewList.classList.add("show");
+}
+seqBtn.onclick = () => { state.mode = "seq"; render(); };
+randBtn.onclick = () => { state.mode = "rand"; render(); };
+shuffleBtn.onclick = () => { state.mode = "rand"; next(); };
+wrongModeBtn.onclick = () => { state.wrongOnly = !state.wrongOnly; state.idx = 0; state.answered = false; state.selected = null; render(); };
+showAllWrongBtn.onclick = showWrongList;
+resetBtn.onclick = () => {
+  if(confirm("确定清空答题记录和错题本吗？")) {
+    state.stats = {}; save(); state.idx = 0; state.answered = false; state.selected = null; render();
+  }
+};
+document.addEventListener("keydown", e => {
+  if(["1","2","3","4"].includes(e.key)) answer(Number(e.key)-1);
+  if(e.key.toLowerCase() === "n" || e.key === "ArrowRight") next();
+  if(e.key === "ArrowLeft") prev();
+});
+render();
+</script>
+</body>
+</html>
