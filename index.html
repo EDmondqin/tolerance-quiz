@@ -332,6 +332,7 @@ let state = {
   selected: null,
   wrongOnly: false,
   reviewOpen: false,
+  optionOrder: {},
   stats: JSON.parse(localStorage.getItem("toleranceQuizStats") || "{}")
 };
 function save(){ localStorage.setItem("toleranceQuizStats", JSON.stringify(state.stats)); }
@@ -364,7 +365,7 @@ function renderCats(){
     const b = document.createElement("button");
     b.className = "cat-btn" + (state.cat === cat ? " active" : "");
     b.textContent = cat;
-    b.onclick = () => { state.cat = cat; state.idx = 0; state.answered = false; state.selected = null; state.wrongOnly = false; render(); };
+    b.onclick = () => { state.cat = cat; state.idx = 0; state.answered = false; state.selected = null; state.wrongOnly = false; state.optionOrder = {}; render(); };
     catGrid.appendChild(b);
   });
 }
@@ -373,6 +374,22 @@ function current(){
   if(!p.length) return null;
   if(state.idx >= p.length) state.idx = 0;
   return p[state.idx];
+}
+function shuffledOrder(n){
+  const arr = Array.from({length:n}, (_, i) => i);
+  for(let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function viewQuestion(q){
+  if(!q) return null;
+  const key = `${q.realIndex}:${state.idx}:${state.cat}:${state.wrongOnly ? "wrong" : "all"}`;
+  if(!state.optionOrder[key]) state.optionOrder[key] = shuffledOrder(q.opts.length);
+  const order = state.optionOrder[key];
+  const opts = order.map(i => q.opts[i]);
+  return {...q, opts, answerIndex: order.indexOf(q.a), order};
 }
 function optionLetter(i){ return "ABCD"[i] || String(i+1); }
 function render(){
@@ -387,6 +404,7 @@ function render(){
     quiz.innerHTML = `<div class="quiz-shell"><div class="empty"><h2>这里暂时没有题</h2><p>${state.wrongOnly ? "错题本是空的，说明你现在很稳。" : "换一个分类试试。"}</p></div></div>`;
     return;
   }
+  const vq = viewQuestion(q);
   quiz.innerHTML = `
   <div class="quiz-shell">
     <div class="meta">
@@ -397,15 +415,15 @@ function render(){
     </div>
     <div class="question">${escapeHtml(q.q)}</div>
     <div class="options">
-      ${q.opts.map((opt,i)=>`
+      ${vq.opts.map((opt,i)=>`
         <button class="option" data-i="${i}" style="--i:${i}" ${state.answered ? "disabled" : ""}>
           <span class="letter">${optionLetter(i)}</span>
           <span>${escapeHtml(opt)}</span>
         </button>`).join("")}
     </div>
     <div class="explain ${state.answered ? "show" : ""}" id="explainBox">
-      <b>${state.selected === q.a ? "答对了" : "这题要记一下"}</b>
-      <div>正确答案：${optionLetter(q.a)}. ${escapeHtml(q.opts[q.a])}</div>
+      <b>${state.selected === vq.answerIndex ? "答对了" : "这题要记一下"}</b>
+      <div>正确答案：${optionLetter(vq.answerIndex)}. ${escapeHtml(vq.opts[vq.answerIndex])}</div>
       <div>${escapeHtml(q.e)}</div>
     </div>
     <div class="bottom-actions">
@@ -432,11 +450,12 @@ function escapeHtml(str){
 function answer(i){
   const q = current();
   if(!q || state.answered) return;
+  const vq = viewQuestion(q);
   state.answered = true;
   state.selected = i;
   const rec = state.stats[q.realIndex] || {times:0,right:0,wrong:false};
   rec.times += 1;
-  if(i === q.a) { rec.right += 1; rec.wrong = false; }
+  if(i === vq.answerIndex) { rec.right += 1; rec.wrong = false; }
   else rec.wrong = true;
   state.stats[q.realIndex] = rec;
   save();
@@ -452,11 +471,12 @@ function revealOnly(){
 }
 function paintOptions(){
   const q = current();
+  const vq = viewQuestion(q);
   document.querySelectorAll(".option").forEach(btn => {
     const i = Number(btn.dataset.i);
     btn.disabled = true;
-    if(i === q.a) btn.classList.add("correct");
-    if(i === state.selected && i !== q.a) btn.classList.add("wrong");
+    if(i === vq.answerIndex) btn.classList.add("correct");
+    if(i === state.selected && i !== vq.answerIndex) btn.classList.add("wrong");
   });
 }
 function next(){
@@ -477,12 +497,12 @@ function prev(){
 function transitionQuestion(update){
   const shell = document.querySelector('.quiz-shell');
   if(!shell) {
-    update(); state.answered = false; state.selected = null; render(); return;
+    update(); state.answered = false; state.selected = null; state.optionOrder = {}; render(); return;
   }
   shell.classList.add('leaving');
   window.setTimeout(() => {
     update();
-    state.answered = false; state.selected = null; render();
+    state.answered = false; state.selected = null; state.optionOrder = {}; render();
   }, 175);
 }
 function toggleWrong(realIndex){
@@ -505,12 +525,13 @@ function showWrongList(){
 function currentAiContext(){
   const q = current();
   if(!q) return "当前没有题目。";
+  const vq = viewQuestion(q);
   return [
     `科目：${q.subject}`,
     `题型：${q.type}`,
     `题目：${q.q}`,
-    `选项：${q.opts.map((o,i)=>`${optionLetter(i)}.${o}`).join("；")}`,
-    `正确答案：${optionLetter(q.a)}.${q.opts[q.a]}`,
+    `选项：${vq.opts.map((o,i)=>`${optionLetter(i)}.${o}`).join("；")}`,
+    `正确答案：${optionLetter(vq.answerIndex)}.${vq.opts[vq.answerIndex]}`,
     `解析：${q.e}`
   ].join("\n");
 }
@@ -525,8 +546,9 @@ function fallbackAi(kind){
   const q = current();
   if(kind === "encourage") return "稳住，刷题不是拼一口气，是拼反复见面。你已经把题库做成工具了，剩下就是每天刷一点，错题越来越少。";
   if(!q) return "当前没有题目可以分析。";
+  const vq = viewQuestion(q);
   if(kind === "similar") return `类似题：${q.q}\n把正确答案换成你能解释出来的关键词，再判断四个选项里哪个最贴近。\n记忆点：${q.e}`;
-  return `这题答案是 ${optionLetter(q.a)}：${q.opts[q.a]}。\n理解它的关键是：${q.e}`;
+  return `这题答案是 ${optionLetter(vq.answerIndex)}：${vq.opts[vq.answerIndex]}。\n理解它的关键是：${q.e}`;
 }
 async function callDeepSeek(task, userText=""){
   const apiKey = localStorage.getItem("deepseekApiKey") || "";
@@ -560,14 +582,14 @@ async function callDeepSeek(task, userText=""){
     aiLog.lastChild.textContent = "DeepSeek 调用失败，常见原因是 API Key 不正确、额度不足，或浏览器跨域限制。\n\n本地提示：\n" + fallbackAi(task) + "\n\n错误信息：" + err.message;
   }
 }
-seqBtn.onclick = () => { state.mode = "seq"; render(); };
-randBtn.onclick = () => { state.mode = "rand"; render(); };
+seqBtn.onclick = () => { state.mode = "seq"; state.optionOrder = {}; render(); };
+randBtn.onclick = () => { state.mode = "rand"; state.optionOrder = {}; render(); };
 shuffleBtn.onclick = () => { state.mode = "rand"; next(); };
-wrongModeBtn.onclick = () => { state.wrongOnly = !state.wrongOnly; state.idx = 0; state.answered = false; state.selected = null; render(); };
+wrongModeBtn.onclick = () => { state.wrongOnly = !state.wrongOnly; state.idx = 0; state.answered = false; state.selected = null; state.optionOrder = {}; render(); };
 showAllWrongBtn.onclick = showWrongList;
 resetBtn.onclick = () => {
   if(confirm("确定清空答题记录和错题本吗？")) {
-    state.stats = {}; save(); state.idx = 0; state.answered = false; state.selected = null; render();
+    state.stats = {}; save(); state.idx = 0; state.answered = false; state.selected = null; state.optionOrder = {}; render();
   }
 };
 document.addEventListener("keydown", e => {
