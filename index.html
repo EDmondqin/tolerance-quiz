@@ -140,6 +140,57 @@ aside { padding: 14px; align-self: start; position: sticky; top: 82px; animation
 .review-item b { color: var(--bad); }
 .empty { text-align: center; padding: 54px 16px; color: var(--muted); }
 .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; background: #fff; }
+.ai-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 20;
+  display: grid; grid-template-columns: 42px auto; align-items: center; gap: 9px;
+  border: 1px solid rgba(29,111,95,.24); background: rgba(255,255,255,.9); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px 8px 8px; box-shadow: 0 16px 48px rgba(24,35,28,.16);
+  backdrop-filter: blur(18px); cursor: pointer;
+  transition: transform .28s var(--ease-spring), box-shadow .28s var(--ease-out), border-color .28s var(--ease-out);
+}
+.ai-fab:hover { transform: translateY(-3px) scale(1.015); border-color: rgba(29,111,95,.48); box-shadow: 0 20px 58px rgba(24,35,28,.20); }
+.ai-avatar {
+  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: white; font-weight: 900;
+  background: radial-gradient(circle at 30% 24%, #7dd8ca, #1d6f5f 58%, #22559a);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.34);
+}
+.ai-fab b { display: block; font-size: 14px; line-height: 1.1; }
+.ai-fab span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.ai-panel {
+  position: fixed; right: 18px; bottom: 82px; z-index: 21; width: min(420px, calc(100vw - 28px)); max-height: min(680px, calc(100vh - 110px));
+  background: rgba(255,255,255,.94); border: 1px solid rgba(223,228,218,.95); border-radius: 8px; box-shadow: 0 24px 70px rgba(24,35,28,.20);
+  backdrop-filter: blur(20px); overflow: hidden; transform: translateY(18px) scale(.97); opacity: 0; pointer-events: none;
+  transition: transform .38s var(--ease-out), opacity .24s var(--ease-out);
+}
+.ai-panel.open { transform: none; opacity: 1; pointer-events: auto; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); }
+.ai-head h2 { margin: 0; font-size: 16px; }
+.ai-head p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.ai-close { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 36px; height: 36px; cursor: pointer; }
+.ai-body { padding: 14px; display: grid; gap: 10px; overflow: auto; max-height: calc(min(680px, 100vh - 110px) - 72px); }
+.ai-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ai-tools button, .ai-send, .ai-save {
+  min-height: 38px; border-radius: 8px; border: 1px solid var(--line); background: #fbfcfa; cursor: pointer;
+  transition: transform .22s var(--ease-spring), border-color .22s var(--ease-out), background .22s var(--ease-out);
+}
+.ai-tools button:hover, .ai-send:hover, .ai-save:hover { transform: translateY(-2px); border-color: var(--accent); background: #eef8f4; }
+.ai-log { display: grid; gap: 8px; max-height: 250px; overflow: auto; padding-right: 2px; }
+.ai-msg { padding: 10px 12px; border-radius: 8px; line-height: 1.55; font-size: 14px; animation: messageIn .34s var(--ease-out) both; }
+.ai-msg.assistant { background: #f4f8f5; border: 1px solid rgba(29,111,95,.18); }
+.ai-msg.user { background: #eef3ff; border: 1px solid rgba(34,85,154,.18); }
+.ai-input-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ai-input, .ai-key, .ai-model {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 10px 11px; outline: none;
+}
+.ai-input:focus, .ai-key:focus, .ai-model:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,111,95,.10); }
+.ai-settings { display: grid; gap: 8px; padding: 10px; background: #f8faf6; border: 1px solid var(--line); border-radius: 8px; }
+.ai-settings label { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+.ai-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+#waifu {
+  left: auto !important; right: 8px !important; bottom: 78px !important; z-index: 12 !important;
+  transform-origin: right bottom; transform: scale(.78);
+}
+@keyframes messageIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes panelIn { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes questionIn { from { opacity: 0; transform: translateX(28px) scale(.985); filter: blur(5px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes questionOut { to { opacity: 0; transform: translateX(-18px) scale(.99); filter: blur(3px); } }
@@ -164,6 +215,12 @@ aside { padding: 14px; align-self: start; position: sticky; top: 82px; animation
   .option { min-height: 54px; padding: 10px; grid-template-columns: 30px 1fr; }
   .bottom-actions { margin-top: 14px; }
   .text-btn { min-height: 42px; padding: 0 10px; }
+  .ai-fab { right: 12px; bottom: 12px; grid-template-columns: 38px; padding: 8px; }
+  .ai-fab b, .ai-fab span { display: none; }
+  .ai-avatar { width: 38px; height: 38px; }
+  .ai-panel { right: 10px; bottom: 64px; }
+  .ai-tools { grid-template-columns: 1fr; }
+  #waifu { display: none !important; }
 }
 @media (max-width: 480px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
@@ -223,7 +280,43 @@ aside { padding: 14px; align-self: start; position: sticky; top: 82px; animation
       <div id="reviewList" class="review-list"></div>
     </section>
   </main>
+  <button class="ai-fab" id="aiFab" aria-label="打开 AI 学习助手">
+    <span class="ai-avatar">AI</span>
+    <span><b>学习助手</b><span>鼓励 · 讲解 · 出题</span></span>
+  </button>
+  <section class="ai-panel" id="aiPanel" aria-label="AI 学习助手">
+    <div class="ai-head">
+      <div>
+        <h2>AI 学习助手</h2>
+        <p>接入 DeepSeek 后可讲题、鼓励、生成类似题</p>
+      </div>
+      <button class="ai-close" id="aiClose" aria-label="关闭">×</button>
+    </div>
+    <div class="ai-body">
+      <div class="ai-settings">
+        <label>DeepSeek API Key
+          <input class="ai-key" id="aiKey" type="password" placeholder="sk-... 只保存在本机浏览器">
+        </label>
+        <label>模型
+          <input class="ai-model" id="aiModel" value="deepseek-chat">
+        </label>
+        <button class="ai-save" id="aiSave">保存设置</button>
+        <div class="ai-note">提示：这是静态网页，API Key 会保存在你当前设备的浏览器 localStorage 中，不会提交到 GitHub。若浏览器拦截跨域请求，需要后续用 Cloudflare Worker 做一个私有代理。</div>
+      </div>
+      <div class="ai-tools">
+        <button id="aiEncourage">鼓励我</button>
+        <button id="aiExplain">讲解本题</button>
+        <button id="aiSimilar">出类似题</button>
+      </div>
+      <div class="ai-log" id="aiLog"></div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiInput" placeholder="问它一句，比如：这题怎么记？">
+        <button class="ai-send" id="aiSend">发送</button>
+      </div>
+    </div>
+  </section>
 </div>
+<script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js"></script>
 <script>
 const QUESTIONS = [{"cat": "填空", "q": "某一尺寸减其公称尺寸所得的代数差为偏差。偏差分为极限偏差和什么？", "opts": ["实际偏差", "尺寸公差", "标准公差", "配合公差"], "a": 0, "e": "实际尺寸减公称尺寸得到实际偏差；极限尺寸减公称尺寸得到极限偏差。"}, {"cat": "填空", "q": "偏差除零以外，前面应如何标注？", "opts": ["必须冠以正、负号", "只能写正号", "只能写负号", "不允许写符号"], "a": 0, "e": "偏差是代数差，除0外必须写明正负号。"}, {"cat": "填空", "q": "尺寸公差简称为什么？", "opts": ["公差", "偏差", "误差", "间隙"], "a": 0, "e": "尺寸公差简称公差，是允许尺寸的变动量。"}, {"cat": "填空", "q": "尺寸公差是一个没有符号的什么？", "opts": ["绝对值", "代数值", "负值", "基本偏差"], "a": 0, "e": "公差只表示允许变动范围大小，没有正负号。"}, {"cat": "填空", "q": "公差带的两个基本参数是什么？", "opts": ["位置和大小", "上偏差和下偏差", "孔和轴", "通规和止规"], "a": 0, "e": "公差带由相对零线的位置和自身宽度，也就是大小，来确定。"}, {"cat": "填空", "q": "公差带的位置由什么确定？", "opts": ["基本偏差", "标准公差", "尺寸公差", "测量误差"], "a": 0, "e": "基本偏差用于确定公差带相对于零线的位置。"}, {"cat": "填空", "q": "公差带的大小由什么确定？", "opts": ["标准公差", "基本偏差", "实际偏差", "极限偏差"], "a": 0, "e": "标准公差等级决定公差带宽度，也就是大小。"}, {"cat": "填空", "q": "计量器具按结构特点可分为量具、量规、量仪和什么？", "opts": ["测量装置", "夹具", "刀具", "塞规"], "a": 0, "e": "常见分类为量具、量规、量仪和测量装置。"}, {"cat": "填空", "q": "量规通常是没有刻度的什么？", "opts": ["专用检验工具", "通用读数量具", "角度仪器", "加工刀具"], "a": 0, "e": "量规一般不读数，只判断工件是否合格。"}, {"cat": "填空", "q": "国家标准把用以确定公差带相对于零线位置的上偏差和下偏差称为什么？", "opts": ["基本偏差", "标准公差", "配合公差", "尺寸链"], "a": 0, "e": "基本偏差是确定公差带位置的极限偏差。"}, {"cat": "填空", "q": "外径千分尺的常用读数精度是多少？", "opts": ["0.01 mm", "0.1 mm", "1 mm", "0.5 mm"], "a": 0, "e": "常用外径千分尺可读到0.01 mm。"}, {"cat": "填空", "q": "游标卡尺不能直接完成下列哪类典型测量？", "opts": ["齿轮齿厚专用偏差", "外径", "内径", "深度"], "a": 0, "e": "游标卡尺可测外径、内径、深度等，齿轮齿厚偏差通常用齿厚游标卡尺。"}, {"cat": "填空", "q": "光滑塞规一般成对使用，两端分别是什么？", "opts": ["通规和止规", "卡规和环规", "千分尺和卡尺", "量块和样板"], "a": 0, "e": "塞规一端为通规，另一端为止规。"}, {"cat": "填空", "q": "轴用极限量规通常分为哪两种？", "opts": ["卡规和环规", "通规和止规", "塞规和针规", "样板和量块"], "a": 0, "e": "轴外径可用卡规或环规检验。"}, {"cat": "填空", "q": "国家标准规定的两种基准制是什么？", "opts": ["基孔制和基轴制", "间隙制和过盈制", "通规制和止规制", "上偏差制和下偏差制"], "a": 0, "e": "配合制度主要是基孔制和基轴制。"}, {"cat": "填空", "q": "基准制优先选用哪一种？", "opts": ["基孔制", "基轴制", "过盈配合", "过渡配合"], "a": 0, "e": "孔加工和标准刀具、量具更便于统一，所以优先选基孔制。"}, {"cat": "填空", "q": "线性尺寸一般公差等级中，f、m、c、v分别大致对应什么？", "opts": ["精密、中等、粗糙、最粗", "粗糙、中等、精密、最粗", "最粗、粗糙、中等、精密", "中等、精密、粗糙、最粗"], "a": 0, "e": "一般公差常分精密级、中等级、粗糙级、最粗级。"}, {"cat": "填空", "q": "几何公差标注中，框格内通常不包括哪项？", "opts": ["加工设备型号", "公差项目符号", "公差数值", "必要的基准符号"], "a": 0, "e": "几何公差框格表达项目、数值、基准等，不写加工设备型号。"}, {"cat": "填空", "q": "方向公差主要包括平行度、垂直度和什么？", "opts": ["倾斜度", "圆度", "齿距", "侧隙"], "a": 0, "e": "方向公差控制相对基准方向关系，包括平行度、垂直度、倾斜度等。"}, {"cat": "填空", "q": "跳动公差分为哪两种？", "opts": ["圆跳动和全跳动", "平行度和垂直度", "圆度和圆柱度", "同轴度和对称度"], "a": 0, "e": "跳动公差包括圆跳动和全跳动。"}, {"cat": "填空", "q": "位置公差常包括同轴度、对称度和什么？", "opts": ["位置度", "圆度", "平面度", "直线度"], "a": 0, "e": "位置公差常见项目为位置度、同轴度、对称度等。"}, {"cat": "填空", "q": "径向圆跳动可以同时控制哪两类误差？", "opts": ["圆度和同轴度", "齿距和齿厚", "平面度和直线度", "螺距和导程"], "a": 0, "e": "径向圆跳动既反映截面圆度，也反映相对基准轴线的同轴情况。"}, {"cat": "填空", "q": "表面粗糙度检测方法中，不属于常见方法的是哪项？", "opts": ["配合法", "比较法", "光切法", "触针法"], "a": 0, "e": "粗糙度常见检测方法有比较法、光切法、触针法等。"}, {"cat": "填空", "q": "万能角度尺的测量范围通常是多少？", "opts": ["0°-320°", "0°-90°", "0°-180°", "0°-360°"], "a": 0, "e": "常见万能角度尺测量范围为0°-320°。"}, {"cat": "填空", "q": "圆锥直径差与轴向距离之比称为什么？", "opts": ["锥度", "斜度", "导程", "侧隙"], "a": 0, "e": "锥度C=(D-d)/L。"}, {"cat": "填空", "q": "带有不同螺距基本牙型薄片的工具是什么？", "opts": ["螺纹样板", "塞规", "齿厚卡尺", "偏摆仪"], "a": 0, "e": "螺纹样板用于比较检查螺距和牙型。"}, {"cat": "填空", "q": "螺纹按性质和使用要求可分为紧固螺纹、传动螺纹和什么？", "opts": ["紧密螺纹", "粗牙螺纹", "细牙螺纹", "圆柱螺纹"], "a": 0, "e": "按用途可分紧固、传动、紧密螺纹。"}, {"cat": "填空", "q": "相邻两牙在中径线上对应两点间的轴向距离称为什么？", "opts": ["螺距", "导程", "锥度", "齿距累积误差"], "a": 0, "e": "螺距是相邻两牙对应点间的轴向距离。"}, {"cat": "填空", "q": "齿轮加工误差分类不包括哪一项？", "opts": ["孔径偏差", "齿形误差", "齿向误差", "齿距误差"], "a": 0, "e": "题中齿轮加工误差包括齿形、齿向、齿距和齿厚误差。"}, {"cat": "填空", "q": "测量齿轮齿厚偏差常用什么？", "opts": ["齿厚游标卡尺", "万能角度尺", "塞规", "螺纹样板"], "a": 0, "e": "齿厚游标卡尺用于测量齿轮齿厚。"}, {"cat": "选择", "q": "公差带位置由什么决定？", "opts": ["标准公差", "基本偏差", "配合公差", "尺寸公差"], "a": 1, "e": "基本偏差决定公差带相对零线的位置。"}, {"cat": "选择", "q": "下列代号中，哪个代表轴的上偏差？", "opts": ["ES", "EI", "es", "ei"], "a": 2, "e": "轴用小写字母，es为轴上偏差。"}, {"cat": "选择", "q": "下列代号中，哪个代表孔的上偏差？", "opts": ["ES", "EI", "es", "ei"], "a": 0, "e": "孔用大写字母，ES为孔上偏差。"}, {"cat": "选择", "q": "下列配合属于间隙配合的是哪项？", "opts": ["φ30H7/p6", "φ30H8/f7", "φ30H7/s6", "φ30H7/n6"], "a": 1, "e": "f轴公差带在零线下方，与H孔形成间隙配合。"}, {"cat": "选择", "q": "下列配合属于间隙配合的是哪项？", "opts": ["φ30H7/p6", "φ30F8/h7", "φ30H7/s6", "φ30H7/n6"], "a": 1, "e": "F孔与h轴配合时可形成间隙配合。"}, {"cat": "选择", "q": "基准制的选择优先选用什么？", "opts": ["基孔制", "基轴制", "间隙配合", "过渡配合"], "a": 0, "e": "基孔制便于孔刀具和量具标准化。"}, {"cat": "选择", "q": "下列哪个量仪不能测量几何角度？", "opts": ["正弦规", "万能角度尺", "偏摆仪", "锥度样板"], "a": 2, "e": "偏摆仪主要用于检测跳动。"}, {"cat": "选择", "q": "公差带形状不是圆柱面内区域的是哪项？", "opts": ["径向圆跳动公差", "轴线的同轴度公差", "任意方向直线度（空间）", "线对基准线的平行度公差"], "a": 0, "e": "径向圆跳动是在测量平面内两同心圆之间的区域。"}, {"cat": "选择", "q": "公差带形状是圆柱面内区域的是哪项？", "opts": ["径向全跳动", "同轴度", "任意方向直线度", "任意方向线对线的平行度"], "a": 1, "e": "同轴度公差带常为以基准轴线为轴线的圆柱面内区域。"}, {"cat": "选择", "q": "圆锥度和角度检测器具中，属于直接测量的是哪项？", "opts": ["正弦规", "万能角度尺", "锥度量规", "锥度样板"], "a": 1, "e": "万能角度尺可以直接读出角度。"}, {"cat": "选择", "q": "下列螺纹中属于细牙，顶径公差等级为6级的是哪项？", "opts": ["M10×1-6H", "M20-5g6g", "M10-5H6H-LH", "M30×2-5h"], "a": 0, "e": "M10×1标明细牙螺距，6H表示内螺纹公差带。"}, {"cat": "选择", "q": "下列螺纹中属于粗牙，顶径公差等级为6级的是哪项？", "opts": ["M10×1-6H", "M20-5g", "M10-5H6H", "M30×2-5h"], "a": 2, "e": "M10未标螺距一般为粗牙，6H表示顶径公差等级为6级。"}, {"cat": "选择", "q": "极限偏差的数值描述中，哪个不对？", "opts": ["正", "负", "零", "绝对值"], "a": 3, "e": "极限偏差是代数值，可以正、负或零，不是绝对值。"}, {"cat": "选择", "q": "测量轴的光滑极限量规的止规按什么制造？", "opts": ["最大实体尺寸", "最小实体尺寸", "最大实体失效尺寸", "最小实体实效尺寸"], "a": 1, "e": "轴的止规用于控制轴不能小于最小实体尺寸。"}, {"cat": "选择", "q": "圆锥的主要基本参数有哪些？", "opts": ["圆锥角", "圆锥直径", "圆锥长度", "以上都是"], "a": 3, "e": "圆锥角、直径、长度和锥度都是圆锥基本参数。"}, {"cat": "选择", "q": "○ 表示什么几何特征符号？", "opts": ["位置度", "同轴度", "圆度", "直线度"], "a": 2, "e": "圆圈符号表示圆度。"}, {"cat": "选择", "q": "// 表示什么几何特征符号？", "opts": ["位置度", "同轴度", "平行度", "直线度"], "a": 2, "e": "两条平行斜线表示平行度。"}, {"cat": "选择", "q": "题中Y形符号表示什么几何特征符号？", "opts": ["位置度", "同轴度", "平面度", "直线度"], "a": 2, "e": "按试卷选项与符号位置，本题对应平面度。"}, {"cat": "选择", "q": "三条平行线符号表示什么几何特征符号？", "opts": ["对称度", "位置度", "平行度", "直线度"], "a": 2, "e": "题面符号用于表达平行特征。"}, {"cat": "判断", "q": "不经挑选、调整和修配就能相互替换，装配后满足使用性能要求，该零件具有互换性。", "opts": ["对", "错"], "a": 0, "e": "这是互换性的定义。"}, {"cat": "判断", "q": "合格的外螺纹不应完全通过螺纹环规的止规。", "opts": ["对", "错"], "a": 0, "e": "合格外螺纹不能完全通过止规。"}, {"cat": "判断", "q": "某一尺寸减其公称尺寸所得的代数差为公差。", "opts": ["对", "错"], "a": 1, "e": "这是偏差，不是公差。"}, {"cat": "判断", "q": "偏差只能为正，不可以为负或零。", "opts": ["对", "错"], "a": 1, "e": "偏差可以为正、负或零。"}, {"cat": "判断", "q": "尺寸公差是一个没有符号的绝对值。", "opts": ["对", "错"], "a": 0, "e": "公差只有大小，没有正负号。"}, {"cat": "判断", "q": "间隙配合属于无相对运动的配合。", "opts": ["对", "错"], "a": 1, "e": "间隙配合常用于有相对运动或需拆装的场合。"}, {"cat": "判断", "q": "如果工件通规不能过，或止规能通过，则该工件为合格品。", "opts": ["对", "错"], "a": 1, "e": "合格应为通规能过、止规不能过。"}, {"cat": "判断", "q": "零件的最大实体尺寸是指材料最少的尺寸。", "opts": ["对", "错"], "a": 1, "e": "最大实体尺寸是材料最多时的极限尺寸。"}, {"cat": "判断", "q": "零件的最大实体尺寸一定大于其最小实体尺寸。", "opts": ["对", "错"], "a": 1, "e": "对孔来说最大实体尺寸是最小孔径，所以不一定大于最小实体尺寸。"}, {"cat": "判断", "q": "圆锥一般以最大圆锥直径为公称尺寸。", "opts": ["对", "错"], "a": 0, "e": "圆锥常以大端直径为公称尺寸。"}, {"cat": "判断", "q": "要求耐腐蚀的零件表面粗糙度数值应小一些。", "opts": ["对", "错"], "a": 0, "e": "表面越光滑，粗糙度数值越小，通常更利于耐腐蚀。"}, {"cat": "判断", "q": "齿轮的径向跳动可以是正值、负值或零。", "opts": ["对", "错"], "a": 1, "e": "跳动是变动量，一般为非负值。"}, {"cat": "判断", "q": "各种偏差可以为正值、负值或零。", "opts": ["对", "错"], "a": 0, "e": "偏差是代数差。"}, {"cat": "判断", "q": "标准公差等级数字越小，精度越高。", "opts": ["对", "错"], "a": 0, "e": "IT等级数字越小，公差越小，精度越高。"}, {"cat": "判断", "q": "游标卡尺的测量属于直接测量。", "opts": ["对", "错"], "a": 0, "e": "游标卡尺可以直接读出尺寸。"}, {"cat": "判断", "q": "光滑塞规的通规是根据孔的最大极限尺寸确定。", "opts": ["对", "错"], "a": 1, "e": "塞规通规按孔的最小极限尺寸确定。"}, {"cat": "判断", "q": "光滑环规的止规是根据孔的最大极限尺寸确定。", "opts": ["对", "错"], "a": 1, "e": "环规用于检验轴，不是根据孔的最大极限尺寸确定。"}, {"cat": "判断", "q": "圆锥的形状公差包括圆锥素线直线度公差和截面圆度公差。", "opts": ["对", "错"], "a": 0, "e": "圆锥形状主要由素线直线度和截面圆度控制。"}, {"cat": "判断", "q": "基准要素是中心要素时，基准符号应该与该要素的轮廓要素尺寸线错开。", "opts": ["对", "错"], "a": 1, "e": "中心要素作基准时，基准符号一般与该尺寸线对齐。"}, {"cat": "判断", "q": "设计给定的理想形状的圆锥称为公称圆锥。", "opts": ["对", "错"], "a": 0, "e": "公称圆锥就是设计给定的理想圆锥。"}, {"cat": "判断", "q": "传动螺纹的牙型有梯形、三角形、锯齿形和矩形等。", "opts": ["对", "错"], "a": 1, "e": "三角形螺纹主要用于紧固，传动螺纹常见为梯形、锯齿形、矩形等。"}, {"cat": "判断", "q": "齿轮的径向误差指沿被加工齿轮直径方向（齿高方向）的误差。", "opts": ["对", "错"], "a": 0, "e": "径向误差就是沿半径或直径方向的误差。"}, {"cat": "判断", "q": "最小侧隙的确定与齿轮精度要求无关。", "opts": ["对", "错"], "a": 0, "e": "最小侧隙主要由润滑、热变形、工作条件等确定。"}, {"cat": "判断", "q": "齿轮公法线的长度可以用公法线千分尺来测量。", "opts": ["对", "错"], "a": 0, "e": "公法线千分尺用于测量齿轮公法线长度。"}, {"cat": "判断", "q": "合格的外螺纹不应完全通过螺纹环规的通规。", "opts": ["对", "错"], "a": 1, "e": "合格外螺纹应通过通规，不能完全通过止规。"}, {"cat": "简答", "q": "下面哪一项最能体现互换性？", "opts": ["同规格螺栓不经修配可替换使用", "每个零件都必须人工修配", "零件只要外观相似即可", "只允许同一工人加工的零件替换"], "a": 0, "e": "互换性强调不经挑选、调整和修配即可替换并满足使用要求。"}, {"cat": "简答", "q": "基本偏差的核心作用是什么？", "opts": ["确定公差带位置", "确定表面粗糙度", "确定零件材料", "确定加工速度"], "a": 0, "e": "基本偏差用于确定公差带相对零线的位置。"}, {"cat": "简答", "q": "公差和误差的关系哪项正确？", "opts": ["公差是允许范围，误差是实际偏离，误差应在公差内", "公差和误差完全相同", "误差由设计人员任意规定", "公差必须带正负号"], "a": 0, "e": "公差是设计允许范围，误差是实际制造或测量偏离。"}, {"cat": "简答", "q": "哪类几何公差通常必须有基准要素？", "opts": ["方向、位置和跳动公差", "单纯形状公差", "圆度和直线度", "表面粗糙度"], "a": 0, "e": "方向、位置、跳动控制相对关系，一般需要基准。"}, {"cat": "简答", "q": "锥度公式正确的是哪项？", "opts": ["C=(D-d)/L", "C=D+d+L", "C=L/(D-d)", "C=d/D"], "a": 0, "e": "锥度等于两截面直径差除以轴向距离。"}, {"cat": "简答", "q": "单线螺纹中导程和螺距的关系是什么？", "opts": ["导程=螺距", "导程=2倍螺距", "导程=螺距/2", "二者无关"], "a": 0, "e": "单线螺纹导程等于螺距；多线螺纹导程等于线数乘螺距。"}, {"cat": "简答", "q": "基孔制的特点是什么？", "opts": ["以孔为基准，改变轴公差带取得配合", "以轴为基准，改变孔公差带", "孔和轴都不作基准", "只用于过盈配合"], "a": 0, "e": "基孔制通常孔下偏差为0，通过改变轴公差带获得不同配合。"}, {"cat": "简答", "q": "普通螺纹按用途通常分为哪三类？", "opts": ["紧固、传动、紧密", "粗牙、细牙、左旋", "圆柱、圆锥、矩形", "外螺纹、内螺纹、管螺纹"], "a": 0, "e": "按用途和结合性质可分紧固螺纹、传动螺纹、紧密螺纹。"}, {"cat": "计算", "q": "孔φ50(+0.25/0)，轴φ50(0/-0.035)，孔的最大极限尺寸是多少？", "opts": ["50.250 mm", "50.000 mm", "49.965 mm", "50.035 mm"], "a": 0, "e": "孔最大极限尺寸=50+0.25=50.250 mm。"}, {"cat": "计算", "q": "孔φ50(+0.25/0)，轴φ50(0/-0.035)，轴的最小极限尺寸是多少？", "opts": ["49.965 mm", "50.000 mm", "50.250 mm", "49.750 mm"], "a": 0, "e": "轴最小极限尺寸=50-0.035=49.965 mm。"}, {"cat": "计算", "q": "孔φ50(+0.25/0)，轴φ50(0/-0.035)，该配合属于什么？", "opts": ["间隙配合", "过盈配合", "过渡配合", "无法判断"], "a": 0, "e": "最小间隙=50.000-50.000=0，最大间隙=50.250-49.965=0.285，为间隙配合。"}, {"cat": "计算", "q": "孔φ50(+0.035/+0.010)，孔公差是多少？", "opts": ["0.025 mm", "0.035 mm", "0.010 mm", "0.130 mm"], "a": 0, "e": "孔公差=50.035-50.010=0.025 mm。"}, {"cat": "计算", "q": "轴φ50(-0.12/-0.25)，轴的最大极限尺寸是多少？", "opts": ["49.880 mm", "49.750 mm", "50.120 mm", "50.250 mm"], "a": 0, "e": "轴最大极限尺寸=50-0.12=49.880 mm。"}, {"cat": "计算", "q": "孔φ50(+0.035/+0.010)与轴φ50(-0.12/-0.25)配合，最小间隙是多少？", "opts": ["0.130 mm", "0.285 mm", "0.025 mm", "0 mm"], "a": 0, "e": "最小间隙=孔最小50.010-轴最大49.880=0.130 mm。"}, {"cat": "标注", "q": "同轴度、径向圆跳动、垂直度这类相对关系项目通常需要什么？", "opts": ["基准", "粗糙度符号", "螺距", "齿厚卡尺"], "a": 0, "e": "相对方向、位置或跳动关系必须说明相对于哪个基准。"}, {"cat": "标注", "q": "平面度和圆度属于哪类几何公差？", "opts": ["形状公差", "方向公差", "位置公差", "跳动公差"], "a": 0, "e": "平面度、圆度控制要素自身形状，一般不加基准。"}, {"cat": "纠错", "q": "几何公差纠错题中，最关键的标注原则是什么？", "opts": ["被测要素和基准要素必须分清", "所有线都必须加粗", "公差值越大越好", "基准可以随便放"], "a": 0, "e": "不能让被测要素同时作为自己的基准，基准符号应放在实际作为基准的要素上。"}, {"cat": "机械设计", "q": "滚动轴承的基本额定寿命，是指多少比例的轴承不发生点蚀时的寿命？", "opts": ["50%", "90%", "60%", "100%"], "a": 1, "e": "滚动轴承基本额定寿命通常指一批相同轴承中有90%不发生疲劳点蚀时的寿命，也称可靠度90%的寿命。"}, {"cat": "机械设计", "q": "链传动中，链条的节数一般取什么数？", "opts": ["奇数", "偶数", "质数", "任意数"], "a": 1, "e": "链条节数一般取偶数，这样便于采用标准链节并避免使用过渡链节。"}, {"cat": "机械设计", "q": "减速器主要由哪三部分组成？", "opts": ["齿轮、轴承、轴", "齿轮、联轴器、箱盖", "轴承、螺栓、弹簧", "箱体、键、销"], "a": 0, "e": "常见齿轮减速器的核心工作部件为齿轮、轴和轴承，箱体等用于支承和安装。"}, {"cat": "机械设计", "q": "滚动轴承代号“6208”中，“6”表示哪类轴承？", "opts": ["深沟球轴承", "圆锥滚子轴承", "推力球轴承", "调心滚子轴承"], "a": 0, "e": "滚动轴承基本代号中首位“6”表示深沟球轴承。"}, {"cat": "机械设计", "q": "滚动轴承的内圈与轴颈常采用基孔制配合。", "opts": ["对", "错"], "a": 0, "e": "轴承内圈孔是标准孔，和轴颈配合时通常按基孔制选择轴的公差带。"}, {"cat": "机械设计", "q": "滑动轴承的轴瓦材料必须比轴颈材料硬度低。", "opts": ["对", "错"], "a": 0, "e": "轴瓦材料通常应较软、减摩、耐磨、易嵌藏杂质，以保护轴颈。"}, {"cat": "机械设计", "q": "滑动轴承的摩擦损失一定大于滚动轴承。", "opts": ["对", "错"], "a": 1, "e": "“一定大于”说法过绝对。液体动压润滑良好时，滑动轴承摩擦损失可以很小。"}, {"cat": "机械设计", "q": "下列哪组属于“通用零件”和“专用零件”的正确举例？", "opts": ["通用零件：螺钉、齿轮、弹簧；专用零件：汽轮机叶片、活塞、曲轴", "通用零件：汽轮机叶片；专用零件：螺钉", "通用零件只包括标准螺栓；专用零件只包括齿轮", "通用零件和专用零件没有区别"], "a": 0, "e": "通用零件可用于多类机器，如螺纹件、齿轮、弹簧；专用零件通常只用于特定机器，如叶片、活塞、曲轴。"}, {"cat": "机械设计", "q": "带传动中，打滑和弹性滑动的区别哪项正确？", "opts": ["打滑应避免，弹性滑动不可避免", "打滑不可避免，弹性滑动应避免", "二者都完全不可避免", "二者都只由安装误差造成"], "a": 0, "e": "当圆周力超过极限摩擦力时发生打滑，应避免；弹性滑动由带的弹性变形引起，正常工作中不可避免。"}, {"cat": "机械设计", "q": "常用螺纹类型及用途，哪项正确？", "opts": ["普通螺纹、管螺纹主要用于连接；梯形、矩形、锯齿形螺纹主要用于传动", "所有螺纹都只用于连接", "普通螺纹主要用于传动，梯形螺纹主要用于密封", "管螺纹主要用于齿轮传动"], "a": 0, "e": "普通螺纹和管螺纹多用于连接或密封连接，梯形、矩形、锯齿形螺纹多用于传动。"}, {"cat": "机械设计", "q": "轴的结构设计应满足哪些主要要求？", "opts": ["零件定位准确、受力合理、便于加工装配、节省材料", "只要外形好看即可", "只考虑轴越粗越安全", "只考虑材料越贵越好"], "a": 0, "e": "轴结构设计要保证轴上零件定位可靠，减少应力集中，便于加工装配，并兼顾材料经济性。"}, {"cat": "机械设计", "q": "直齿圆柱齿轮受力分析中，通常需要标出哪些分力？", "opts": ["圆周力Ft和径向力Fr", "轴向力Fa是唯一分力", "只标重力G", "只标摩擦力Ff"], "a": 0, "e": "直齿圆柱齿轮啮合力常分解为圆周力Ft和径向力Fr；直齿轮通常无轴向力。"}, {"cat": "机械设计课程设计", "q": "滑动轴承中，轴瓦的材料一般选用哪种？", "opts": ["铸铁", "铸钢", "青铜", "不锈钢"], "a": 2, "e": "轴瓦材料要求减摩、耐磨、嵌藏性和顺应性好，常选青铜等轴承合金材料。"}, {"cat": "机械设计课程设计", "q": "为了排放减速器内部污油和清洗油，放油孔应开设在箱体哪里？", "opts": ["油池最低位置", "箱盖最高处", "轴承座上方", "任意侧壁中部"], "a": 0, "e": "放油孔应设在油池最低位置，便于污油和清洗油排尽。"}, {"cat": "机械设计课程设计", "q": "机械设计的基本步骤包括分析阶段、综合阶段和哪个阶段？", "opts": ["评价", "加工", "装配", "销售"], "a": 0, "e": "机械设计通常经历分析、综合和评价等阶段。"}, {"cat": "机械设计课程设计", "q": "滚动轴承的基本代号由类型代号、尺寸系列代号和内径代号等组成，其中表示轴承类型的是哪一项？", "opts": ["类型代号", "内径代号", "后置代号", "公差代号"], "a": 0, "e": "轴承基本代号中的类型代号用于说明轴承种类，如6表示深沟球轴承。"}, {"cat": "机械设计课程设计", "q": "齿轮传动中，评价传动平稳性的主要指标是什么？", "opts": ["传动比误差", "重合度", "轴承游隙", "箱体厚度"], "a": 0, "e": "传动比误差直接反映瞬时传动比变化，是评价齿轮传动平稳性的重要指标。"}, {"cat": "机械设计课程设计", "q": "机械传动装置设计中，选择合适的什么至关重要？", "opts": ["传动方式", "涂装颜色", "铭牌字体", "包装方式"], "a": 0, "e": "传动方式会直接影响机械装置的性能、效率、结构尺寸和成本。"}, {"cat": "机械设计课程设计", "q": "机械设计课程设计的最终目标是什么？", "opts": ["设计出满足功能要求、性能稳定、成本较低的机械装置", "只画一张草图", "只完成理论计算", "只选择材料"], "a": 0, "e": "课程设计最终要形成可工作的机械装置方案，而不仅是单个计算步骤。"}, {"cat": "机械设计课程设计", "q": "进行轴的设计时，需要考虑轴的哪些因素？", "opts": ["截面尺寸、材料选择和制造工艺", "外观颜色、包装尺寸和价格标签", "润滑油品牌、铭牌位置和字体", "只考虑长度"], "a": 0, "e": "轴设计应综合考虑截面尺寸、强度刚度、材料、热处理和制造装配工艺。"}, {"cat": "机械设计课程设计", "q": "齿轮传动设计中，对平稳性和承载能力影响较大的参数是哪组？", "opts": ["齿数、模数、齿宽", "颜色、重量、包装", "螺钉长度、垫圈厚度、箱盖颜色", "轴承品牌、油漆种类、铭牌尺寸"], "a": 0, "e": "齿数、模数和齿宽会影响齿轮尺寸、强度、重合度和平稳性。"}, {"cat": "机械设计课程设计", "q": "减速器轴承处采用密封装置“挡油环”的主要目的是什么？", "opts": ["防止齿轮油冲走轴承润滑脂，保证润滑效果", "增加齿轮齿数", "提高电机转速", "代替轴承承载"], "a": 0, "e": "齿轮油和轴承润滑脂可能混用失效，挡油环可减少油脂被冲走并保护轴承润滑。"}, {"cat": "机械设计课程设计", "q": "减速器视孔盖的主要作用是什么？", "opts": ["检查齿轮啮合和润滑情况，也可作为注油口", "固定电动机", "调节传动比", "代替箱体支承轴承"], "a": 0, "e": "视孔盖便于观察箱内齿轮啮合、润滑和运行情况，设计时还要注意密封和固定可靠。"}, {"cat": "机械设计课程设计", "q": "已知总传动比要求时，分配各级传动比应优先考虑什么？", "opts": ["各级传动比在推荐范围内、结构紧凑协调、避免干涉", "把全部传动比都分给一级", "各级尺寸越大越好", "只按个人喜好分配"], "a": 0, "e": "传动比分配要兼顾传动效率、结构尺寸、承载能力和制造装配要求。"}, {"cat": "机械设计课程设计", "q": "机构运动简图的作用是什么？", "opts": ["用规定符号和线条表达构件、运动副及相对运动关系，便于机构分析", "表达零件真实外观颜色", "替代全部强度计算", "只用于装饰图纸"], "a": 0, "e": "机构运动简图抽象掉具体结构，突出运动关系，是运动分析和方案设计的重要基础。"}, {"cat": "机械设计课程设计", "q": "机械设计的一般步骤，哪项最合理？", "opts": ["明确任务和要求，方案设计，运动和动力计算，强度/刚度/寿命计算，结构设计和装配设计，绘图并编写技术文件", "先画外观，再随意选材料", "只要确定颜色即可", "先加工再设计"], "a": 0, "e": "机械设计是从任务分析到方案、计算、结构和图纸文件逐步推进的过程。"}, {"cat": "机械设计课程设计", "q": "减速器轴系结构示意图设计时，最应重点考虑哪项？", "opts": ["齿轮、轴承、联轴器的装配定位、固定、润滑密封和尺寸标注", "只画箱体外轮廓", "只写传动比数值", "只标注颜色"], "a": 0, "e": "轴系结构图要体现轴上零件的定位固定、轴承布置、润滑密封、装配关系和必要尺寸。"}];
 QUESTIONS.forEach(q => {
@@ -409,6 +502,64 @@ function showWrongList(){
     </div>`).join("") : `<div class="empty">暂无错题。</div>`;
   reviewList.classList.add("show");
 }
+function currentAiContext(){
+  const q = current();
+  if(!q) return "当前没有题目。";
+  return [
+    `科目：${q.subject}`,
+    `题型：${q.type}`,
+    `题目：${q.q}`,
+    `选项：${q.opts.map((o,i)=>`${optionLetter(i)}.${o}`).join("；")}`,
+    `正确答案：${optionLetter(q.a)}.${q.opts[q.a]}`,
+    `解析：${q.e}`
+  ].join("\n");
+}
+function addAiMessage(role, text){
+  const div = document.createElement("div");
+  div.className = `ai-msg ${role}`;
+  div.textContent = text;
+  aiLog.appendChild(div);
+  aiLog.scrollTop = aiLog.scrollHeight;
+}
+function fallbackAi(kind){
+  const q = current();
+  if(kind === "encourage") return "稳住，刷题不是拼一口气，是拼反复见面。你已经把题库做成工具了，剩下就是每天刷一点，错题越来越少。";
+  if(!q) return "当前没有题目可以分析。";
+  if(kind === "similar") return `类似题：${q.q}\n把正确答案换成你能解释出来的关键词，再判断四个选项里哪个最贴近。\n记忆点：${q.e}`;
+  return `这题答案是 ${optionLetter(q.a)}：${q.opts[q.a]}。\n理解它的关键是：${q.e}`;
+}
+async function callDeepSeek(task, userText=""){
+  const apiKey = localStorage.getItem("deepseekApiKey") || "";
+  const model = localStorage.getItem("deepseekModel") || "deepseek-chat";
+  if(!apiKey) {
+    addAiMessage("assistant", "先在上方填入 DeepSeek API Key 并保存。没有 Key 时，我可以先用本地简短提示：\n\n" + fallbackAi(task));
+    return;
+  }
+  const taskMap = {
+    encourage: "请用中文给我一段短而有力量的学习鼓励，结合我正在刷机械/公差题的场景，不要鸡汤太空。",
+    explain: "请用中文讲解当前选择题。要求：先给结论，再用通俗类比解释，最后给一句记忆口诀。",
+    similar: "请基于当前题目生成1道类似的四选一选择题，给出答案和简短解析。",
+    ask: userText || "请结合当前题目帮助我理解。"
+  };
+  const messages = [
+    {role:"system", content:"你是一个机械类课程刷题助手，回答要短、清楚、适合考前记忆。不要编造题外复杂内容。"},
+    {role:"user", content:`当前题目信息：\n${currentAiContext()}\n\n任务：${taskMap[task]}`}
+  ];
+  addAiMessage("assistant", "正在问 DeepSeek...");
+  try {
+    const res = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "Authorization": `Bearer ${apiKey}`},
+      body: JSON.stringify({model, messages, temperature: .7, max_tokens: 520})
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    const answer = data?.choices?.[0]?.message?.content || "DeepSeek 没有返回内容。";
+    aiLog.lastChild.textContent = answer;
+  } catch (err) {
+    aiLog.lastChild.textContent = "DeepSeek 调用失败，常见原因是 API Key 不正确、额度不足，或浏览器跨域限制。\n\n本地提示：\n" + fallbackAi(task) + "\n\n错误信息：" + err.message;
+  }
+}
 seqBtn.onclick = () => { state.mode = "seq"; render(); };
 randBtn.onclick = () => { state.mode = "rand"; render(); };
 shuffleBtn.onclick = () => { state.mode = "rand"; next(); };
@@ -423,6 +574,28 @@ document.addEventListener("keydown", e => {
   if(["1","2","3","4"].includes(e.key)) answer(Number(e.key)-1);
   if(e.key.toLowerCase() === "n" || e.key === "ArrowRight") next();
   if(e.key === "ArrowLeft") prev();
+});
+aiKey.value = localStorage.getItem("deepseekApiKey") || "";
+aiModel.value = localStorage.getItem("deepseekModel") || "deepseek-chat";
+aiFab.onclick = () => aiPanel.classList.add("open");
+aiClose.onclick = () => aiPanel.classList.remove("open");
+aiSave.onclick = () => {
+  localStorage.setItem("deepseekApiKey", aiKey.value.trim());
+  localStorage.setItem("deepseekModel", aiModel.value.trim() || "deepseek-chat");
+  addAiMessage("assistant", "设置已保存到本机浏览器。现在可以让我鼓励、讲解或出类似题。");
+};
+aiEncourage.onclick = () => callDeepSeek("encourage");
+aiExplain.onclick = () => callDeepSeek("explain");
+aiSimilar.onclick = () => callDeepSeek("similar");
+aiSend.onclick = () => {
+  const text = aiInput.value.trim();
+  if(!text) return;
+  addAiMessage("user", text);
+  aiInput.value = "";
+  callDeepSeek("ask", text);
+};
+aiInput.addEventListener("keydown", e => {
+  if(e.key === "Enter") aiSend.click();
 });
 render();
 </script>
