@@ -117,9 +117,9 @@ aside { padding: 14px; align-self: start; position: sticky; top: 82px; animation
   background: #eef2ea; color: var(--muted); font-weight: 800;
   transition: transform .25s var(--ease-snap), background .25s var(--ease-out), color .25s var(--ease-out);
 }
-.option.correct { border-color: var(--good); background: #eef8f1; animation: correctPop .5s var(--ease-snap) both; }
+.option.correct { border-color: var(--good); background: #eef8f1; opacity: 1; animation: correctPop .5s var(--ease-snap) both; }
 .option.correct .letter { background: var(--good); color: white; }
-.option.wrong { border-color: var(--bad); background: #fff1ef; animation: wrongShake .42s var(--ease-snap) both; }
+.option.wrong { border-color: var(--bad); background: #fff1ef; opacity: 1; animation: wrongShake .42s var(--ease-snap) both; }
 .option.wrong .letter { background: var(--bad); color: white; }
 .option.correct .letter, .option.wrong .letter { transform: scale(1.08); }
 .option:disabled { cursor: default; }
